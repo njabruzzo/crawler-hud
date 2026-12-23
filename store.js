@@ -24,6 +24,7 @@
     deleted: new Set(LS.get(K.deleted, [])),
     campaign: LS.get(K.campaign, null), // { id, name, join_code, current_floor }
     party: {}, // id -> { id, owner_id, name, level, data, updated_at }
+    gifts: [], // awards from the GM that the player hasn't closed yet (gifts.js)
     live: false, // the live line to the campaign (GM sends, party changes) is open
     listeners: new Set(),
     timers: {},
@@ -252,13 +253,14 @@
       this.inboxBusy = true;
       try {
         do {
-          this.inboxAgain = false;
+          this.inboxAgain = false; const waiting = [];
           const { data, error } = await this.sb.from('gm_events').select('id, character_id, kind, payload, created_at')
             .in('character_id', mine).is('applied_at', null).order('created_at', { ascending: true });
           if (error) { if (!/gm_events/.test(error.message || '')) console.warn(error); return; } // table missing = schema not upgraded yet
           for (const ev of data || []) {
             const ch = this.chars[ev.character_id];
             if (!ch) continue;
+            if (!root.Inbox.seen(ch, ev.id) && root.Inbox.waits(ev)) { waiting.push(ev); continue; } // until the player closes its alert
             if (!root.Inbox.seen(ch, ev.id)) {
               const out = root.Inbox.apply(ch, ev);
               this.save(ch, { immediate: true });
@@ -266,8 +268,29 @@
             }
             await this.sb.from('gm_events').update({ applied_at: new Date().toISOString() }).eq('id', ev.id);
           }
+          this.gifts = waiting; this.emit('gifts');
         } while (this.inboxAgain);
       } finally { this.inboxBusy = false; }
+    },
+    /* Awards waiting for the player, oldest first (gifts.js shows them one at a time) */
+    waitingGifts() { return this.gifts.filter((ev) => this.chars[ev.character_id] && !root.Inbox.seen(this.chars[ev.character_id], ev.id)); },
+    /* The player closed the alert: put the award on the sheet, once, and tell the GM it arrived. */
+    async acceptGift(id) {
+      const ev = this.gifts.find((g) => g.id === id); if (!ev) return null;
+      // The GM can take a send back until it's accepted. Offline or slow: go ahead, it was given.
+      if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+        const look = Promise.resolve(this.sb.from('gm_events').select('id, applied_at').eq('id', id)).catch(() => null);
+        const r = await Promise.race([look, new Promise((ok) => setTimeout(() => ok(null), 2500))]);
+        const row = r && !r.error && r.data ? r.data[0] : undefined;
+        if (r && !r.error && r.data && (!row || row.applied_at)) { this.gifts = this.gifts.filter((g) => g.id !== id); if (row) this.pull().catch(() => {}); return row ? null : { gone: true }; }
+      }
+      const ch = this.chars[ev.character_id]; if (!ch) return null;
+      let out = null;
+      if (!root.Inbox.seen(ch, id)) { out = root.Inbox.apply(ch, ev); this.save(ch, { immediate: true }); }
+      this.gifts = this.gifts.filter((g) => g.id !== id);
+      // If this doesn't get through, the next check sees the award is already on the sheet and marks it then
+      Promise.resolve(this.sb.from('gm_events').update({ applied_at: new Date().toISOString() }).eq('id', id)).catch(() => {});
+      return { out, id: ch.id, kind: ev.kind };
     },
     onRemote(p) {
       const row = p.new && p.new.id ? p.new : null;

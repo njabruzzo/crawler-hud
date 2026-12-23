@@ -40,7 +40,7 @@
       }
       ch.inv = ch.inv || []; const qty = Math.max(1, Math.floor(num(p.qty, 1))); ch.inv.push({ id: R.uid(), n: String(p.n || 'Item'), qty, notes: String(p.notes || '') }); return { title: 'New item', msg: `${qty > 1 ? qty + ' × ' : ''}${p.n} added to your Inventory.` };
     },
-    achievement(ch, p) { const box = p.tier ? addBox(ch, p) : null; return { title: 'New achievement!', msg: `${p.name || 'Achievement'}${p.text ? ': ' + p.text : ''}${box ? ` Reward: You’ve received a ${box.n}.` : ''}` }; },
+    achievement(ch, p) { const box = p.tier ? addBox(ch, p) : null; return { title: 'New achievement!', boxId: box ? box.id : undefined, msg: `${p.name || 'Achievement'}${p.text ? ': ' + p.text : ''}${box ? ` Reward: You’ve received a ${box.n}.` : ''}` }; },
     damage(ch, p) {
       let amt = Math.max(0, Math.floor(num(p.amount)));
       const half = p.area && p.evaded; if (half) amt = Math.floor(amt / 2); // RfS p.35: Evading an Area attack halves it
@@ -90,6 +90,13 @@
 
   const Inbox = {
     KINDS: Object.keys(KINDS),
+    /* Awards and announcements wait for the player to close their alert (gifts.js). What is done to a crawler
+     * (damage, Debuffs, combat, the clock, losing gold) lands at once, so nobody can dodge it by not looking. */
+    waits(ev) {
+      const p = ev.payload || {};
+      if (ev.kind === 'gold' || ev.kind === 'popularity') return num(p.n) > 0;
+      return ['level', 'favor', 'box', 'item', 'achievement', 'heal', 'undebuff', 'quest', 'note'].includes(ev.kind);
+    },
     seen(ch, id) { return (ch.gmSeen || []).includes(id); },
     apply(ch, ev) {
       const fn = KINDS[ev.kind];

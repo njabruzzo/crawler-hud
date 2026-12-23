@@ -1,10 +1,10 @@
 /* Crawler HUD — offline support.
  * Bump VERSION whenever you upload changed files, so phones pick up the update.
  */
-const VERSION = 'hud-v57';
+const VERSION = 'hud-v58';
 const SHELL = [
   './', 'index.html', 'styles.css', 'config.js', 'vendor/supabase.js',
-  'data.js', 'rules.js', 'classes-data.js', 'pm-classes-data.js', 'classrules.js', 'races-data.js', 'pm-races-data.js', 'racerules.js', 'avatars.js', 'equipment.js', 'lootkit.js', 'inbox.js', 'store.js', 'ui.js', 'wizard.js', 'sheet.js', 'actions.js', 'rolls.js', 'gear.js', 'modes.js', 'loot.js', 'classes.js', 'classtree.js', 'races.js', 'levelup.js', 'app.js',
+  'data.js', 'rules.js', 'classes-data.js', 'pm-classes-data.js', 'classrules.js', 'races-data.js', 'pm-races-data.js', 'racerules.js', 'avatars.js', 'equipment.js', 'lootkit.js', 'inbox.js', 'store.js', 'ui.js', 'wizard.js', 'sheet.js', 'actions.js', 'rolls.js', 'gear.js', 'modes.js', 'loot.js', 'classes.js', 'classtree.js', 'races.js', 'levelup.js', 'gifts.js', 'app.js',
   'manifest.webmanifest',
   // Photo portraits offered in the picker; the older painted ones are cached the first time a crawler shows one
   ...Array.from({ length: 150 }, (_, i) => `portraits/pp${String(i + 1).padStart(3, '0')}.webp`),

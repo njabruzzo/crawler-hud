@@ -1623,3 +1623,13 @@ dialog.lvl-pop.floor::backdrop { background: radial-gradient(circle at 50% 40%, 
 .gm-new { padding: 2px 6px; background: var(--yellow); color: #14110A; font: 800 12px/1.2 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; }
 .gm-msg p { margin: 4px 0 0; font-size: 16px; line-height: 1.45; }
 .rail-btn .gm-badge { background: var(--yellow); }
+
+/* ---------- Awards from the GM (gifts.js, hud-v58): the Level up look, for everything the GM gives ---------- */
+.gift-pop .gp-x { position: absolute; z-index: 2; top: 8px; right: 8px; width: 48px; height: 48px; font: 400 32px/1 var(--f-body, sans-serif); color: #fff; background: rgba(7, 11, 16, .6); border: 1px solid var(--line-hi); cursor: pointer; }
+.gift-pop .gp-x:focus-visible { outline: 2px solid var(--cyan-hi); outline-offset: 2px; }
+.gift-pop .gp-n { position: absolute; z-index: 2; top: 22px; left: 16px; font: 700 15px/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.gift-pop .lp-in { padding-top: 24px; }
+.gift-pop .lp-title { font-size: clamp(38px, 12vw, 58px); overflow-wrap: anywhere; }
+.gift-pop .gp-name { margin: 16px 0 6px; font: 800 clamp(26px, 8vw, 36px)/1.1 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.gift-pop .gp-text { margin: 8px 0 14px; font-size: 18px; line-height: 1.45; text-align: left; overflow-wrap: anywhere; }
+.gift-pop .gp-name + .gp-text { text-align: center; }
