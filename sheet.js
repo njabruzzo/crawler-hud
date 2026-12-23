@@ -378,9 +378,9 @@
           <div class="row sub-head">Pack</div>
           ${inv || '<div class="row empty">Empty. Loot something.</div>'}
         </div></section>
-      <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
-        <div class="tile"><div class="step" style="margin:0 auto"><button data-act="count" data-k="gold" data-d="-1" aria-label="Less gold">−</button><input type="number" data-bind="gold" data-num="1" value="${ch.gold || 0}" aria-label="Gold"><button data-act="count" data-k="gold" data-d="1" aria-label="More gold">+</button></div><span class="k">Gold</span></div>
-        <div class="tile"><div class="step" style="margin:0 auto"><button data-act="count" data-k="junk" data-d="-1" aria-label="Less junk">−</button><input type="number" data-bind="junk" data-num="1" value="${ch.junk || 0}" aria-label="Misc. Junk"><button data-act="count" data-k="junk" data-d="1" aria-label="More junk">+</button></div><span class="k">Misc. Junk</span></div>
+      <div class="tiles purse">
+        <div class="tile"><div class="step"><button data-act="count" data-k="gold" data-d="-1" aria-label="Less gold">−</button><input type="number" data-bind="gold" data-num="1" value="${ch.gold || 0}" aria-label="Gold"><button data-act="count" data-k="gold" data-d="1" aria-label="More gold">+</button></div><span class="k">Gold</span></div>
+        <div class="tile"><div class="step"><button data-act="count" data-k="junk" data-d="-1" aria-label="Less junk">−</button><input type="number" data-bind="junk" data-num="1" value="${ch.junk || 0}" aria-label="Misc. Junk"><button data-act="count" data-k="junk" data-d="1" aria-label="More junk">+</button></div><span class="k">Misc. Junk</span></div>
         <div class="tile"><span class="v">${R.enhanced(ch, 'str') * 15}</span><span class="k">Lift limit (lb)</span></div>
       </div>
       <section><div class="bar">Gear slots<span class="bar-act"><button data-act="ench-new">+ Enchanted</button></span></div><div class="box">${slots}</div></section>

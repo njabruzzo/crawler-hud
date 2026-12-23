@@ -1633,3 +1633,10 @@ dialog.lvl-pop.floor::backdrop { background: radial-gradient(circle at 50% 40%, 
 .gift-pop .gp-name { margin: 16px 0 6px; font: 800 clamp(26px, 8vw, 36px)/1.1 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
 .gift-pop .gp-text { margin: 8px 0 14px; font-size: 18px; line-height: 1.45; text-align: left; overflow-wrap: anywhere; }
 .gift-pop .gp-name + .gp-text { text-align: center; }
+
+/* Gold and Misc. Junk: one row each, so a long number never pushes the + button out */
+.tiles.purse { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.purse .tile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-width: 0; text-align: left; }
+.purse .tile .k { order: -1; margin: 0; }
+.purse .step { flex: none; }
+.purse .step input { width: 116px; box-sizing: border-box; }
