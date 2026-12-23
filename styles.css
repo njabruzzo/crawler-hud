@@ -1657,3 +1657,8 @@ dialog.lvl-pop.floor::backdrop { background: radial-gradient(circle at 50% 40%, 
 .atk-out b { font: 800 24px/1.1 var(--f-display); text-transform: uppercase; } .atk-out.good { border-color: #40A848; background: rgba(64, 168, 72, .16); }
 #atk-bar { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(520px, calc(100vw - 20px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; background: #3A0E10; border: 2px solid #E83030; box-shadow: 0 8px 30px rgba(0, 0, 0, .6); }
 @media (max-height: 480px) { #atk-bar { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } }
+
+.gp-pic { height: min(30vh, 230px); margin: 0 0 14px; overflow: hidden; border: 2px solid #E83030; background: #0A1016; } .gp-pic:empty { display: none; }
+.gp-pic img { width: 100%; height: 100%; object-fit: contain; display: block; } .ao-pic { float: right; width: 72px; height: 72px; overflow: hidden; border: 1px solid #E83030; } .ao-pic:empty { display: none; } .ao-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.atk-out:has(.ao-pic img) { grid-template-columns: 1fr 72px; } .atk-out .ao-pic { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-height: 480px) { .gp-pic { height: 96px; } }

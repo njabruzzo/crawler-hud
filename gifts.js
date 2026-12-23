@@ -64,7 +64,7 @@
     d.dataset.ev = g.id; d.classList.toggle('fix', v.tone === 'fix'); d.classList.toggle('bad', v.tone === 'bad');
     d.innerHTML = `${v.tone ? '' : '<div class="lp-raybox" aria-hidden="true"><div class="lp-rays"></div></div>'}
       ${atk ? '' : '<button class="gp-x" data-gift="ok" aria-label="Close">×</button>'}<span class="gp-n">${list.length > 1 ? `1 of ${list.length}` : ''}</span>
-      <div class="lp-in"><p class="lp-type lvl">${ic(atk ? 'swords' : 'trophy')}${esc(v.type)}</p><p class="lp-kick">System message${mine ? ` • ${esc(c.name || 'Crawler')}` : ''}</p>
+      <div class="lp-in">${v.pic || ''}<p class="lp-type lvl">${ic(atk ? 'swords' : 'trophy')}${esc(v.type)}</p><p class="lp-kick">System message${mine ? ` • ${esc(c.name || 'Crawler')}` : ''}</p>
         <h2 class="lp-title${v.tone === 'fix' ? ' fix' : ''}" id="gp-title">${esc(v.title)}</h2>
         ${v.name ? `<p class="gp-name">${esc(v.name)}</p>` : ''}${v.text ? `<p class="gp-text">${esc(v.text).replace(/\n/g, '<br>')}</p>` : ''}
         ${v.lines.length ? `<ul class="lp-got">${v.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}</div>

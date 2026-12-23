@@ -266,7 +266,7 @@
       ${notes.length ? `<p class="hint" style="margin-top:10px">${notes.map(esc).join(' ')}</p>` : ''}`;
     const ga = spec.gmAtk && HUD.attack && HUD.attack.find(spec.gmAtk) ? HUD.attack.find(spec.gmAtk) : null; // an attack the GM aimed at you (attacks.js)
     if (ga) HUD.attack.rolled(ga.id, deg, total, res.dc);
-    const gaLine = ga ? `<div class="atk-out ${hit ? 'good' : 'bad'}"><b>${hit ? 'You Evade' : 'You get hit'}</b><span>${esc(HUD.attack.line(ch, ga.payload || {}, deg.k))}</span></div>` : '';
+    const gaLine = ga ? `<div class="atk-out ${hit ? 'good' : 'bad'}">${HUD.attack.picHTML(ga.payload, 'ao-pic')}<b>${hit ? 'You Evade' : 'You get hit'}</b><span>${esc(HUD.attack.line(ch, ga.payload || {}, deg.k))}</span></div>` : '';
     const foot = [
       canFavor ? `<button class="btn" data-act="rs-favor">Reroll: 1 AI Favor</button>` : '',
       canIntervene ? `<button class="btn" data-act="rs-intervene">Ally Intervenes +1d6</button>` : '',
