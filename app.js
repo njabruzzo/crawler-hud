@@ -358,6 +358,7 @@
   root.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); HUD.state.installPrompt = e; });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); }); // back to the app: look for an update
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         nw && nw.addEventListener('statechange', () => {
