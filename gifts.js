@@ -12,6 +12,7 @@
   const boxN = (p) => `${p.tier} ${p.type === 'Other' ? (String(p.custom || '').trim() || 'Mystery') : p.type || 'Adventurer'} Box`;
   const ch = (g) => Store.get(g.character_id);
   let busy = false;
+  const safe = () => HUD.state.mode === 'saferoom'; // boxes are opened in a saferoom (Atlas p.23)
 
   /* What the alert says: { type, title, name, text, lines:[html], ok, open, tone } */
   function describe(c, ev) {
@@ -23,10 +24,10 @@
       case 'popularity': return { type: 'Popularity', title: 'They love you', name: `+${n0(p.n)} Popularity`, lines: [step('Popularity', num(c.popularity), num(c.popularity) + n0(p.n))] };
       case 'heal': { const have = R.slotsLeft(c); return { type: 'Healing', title: 'Healed', name: `+${Math.max(1, n0(p.slots))} Health Bar slot${Math.max(1, n0(p.slots)) === 1 ? '' : 's'}`, lines: [`You have ${have} of ${R.HB_SLOTS} slots now.`] }; }
       case 'undebuff': return { type: 'Debuff', title: 'Feeling better', name: `${p.n} ends`, lines: [] };
-      case 'box': return { type: 'Loot box', title: 'Reward!', name: boxN(p), box: p.tier, lines: ['Goes to Gear › Loot boxes. Open boxes in a saferoom.'], open: true };
+      case 'box': return { type: 'Loot box', title: 'Reward!', name: boxN(p), box: p.tier, lines: [safe() ? 'Goes to Gear › Loot boxes.' : 'Goes to Gear › Loot boxes. Open it in a saferoom.'], open: safe() };
       case 'item': { const K = root.LootKit; const spec = p.eq || p.g || p.u || p.bx || p.o; const q = Math.max(1, n0(p.qty || 1));
         return { type: 'Item', title: 'New item!', name: spec && K && K.label ? K.label(p) : `${q > 1 ? q + ' × ' : ''}${p.n || 'Item'}`, text: spec ? '' : p.notes || '', lines: ['Goes to your gear.'] }; }
-      case 'achievement': return { type: 'Achievement', title: 'New achievement!', name: p.name || 'Achievement', text: p.text || '', box: p.tier || '', lines: p.tier ? [`Reward: <b>${esc(boxN(p))}</b>`] : [], open: !!p.tier };
+      case 'achievement': return { type: 'Achievement', title: 'New achievement!', name: p.name || 'Achievement', text: p.text || '', box: p.tier || '', lines: p.tier ? [`Reward: <b>${esc(boxN(p))}</b>`].concat(safe() ? [] : ['Open it in a saferoom.']) : [], open: !!p.tier && safe() };
       case 'quest': { const done = p.status === 'done'; const bad = p.status === 'failed';
         return { type: 'Quest', title: done ? 'Quest complete!' : bad ? 'Quest failed' : p.reopen ? 'Quest reopened' : 'New Quest!', name: p.title || 'Quest', text: done || bad ? '' : p.text || '', tone: bad ? 'fix' : '',
           lines: (p.reward && !bad ? [`Reward: <b>${esc(p.reward)}</b>`] : []).concat(done || bad ? [] : ['Kept on your Party screen, under Quests.']), ok: done || bad ? 'Close' : 'Accept Quest' }; }

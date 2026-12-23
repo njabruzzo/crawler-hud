@@ -717,13 +717,13 @@
   };
   // Which marked skills roll now? 'block' = end of a 2-hour block (Rank ≤ 4), 'floor' = end of floor (all marked)
   /* Passive Skills and Passive Spells don't take advancement marks (RfS p.12, C&C pp.20, 36). Exceptions the
-   * book names: Aiming (when applied to a Ranged attack) and Dodge (when Evading, until Rank 5). Heal is capped at Rank 1. */
+   * book names: Aiming (when applied to a Ranged attack), Double Tap and Dodge (when Evading, until Rank 5). Heal is capped at Rank 1. */
   R.canMark = (s) => {
     if (s.fixed || s.locked) return false;
     const def = DCC.find(s.n);
     if (def && def.maxRank && num(s.rank) >= def.maxRank) return false;
-    if (s.n === 'Aiming') return true;
-    if (s.n === 'Dodge') return num(s.rank) < 5;
+    if (s.n === 'Aiming' || s.n === 'Double Tap') return true; // Double Tap: on an Amazing Success or better (Core p.190)
+    if (s.n === 'Dodge' || s.n === 'Cockroach') return num(s.rank) < 5; // Core pp.188, 190
     if (def && def.kind === 'spell') return !def.passive;
     return s.kind !== 'passive';
   };

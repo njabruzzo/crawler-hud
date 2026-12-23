@@ -1640,3 +1640,10 @@ dialog.lvl-pop.floor::backdrop { background: radial-gradient(circle at 50% 40%, 
 .purse .tile .k { order: -1; margin: 0; }
 .purse .step { flex: none; }
 .purse .step input { width: 116px; box-sizing: border-box; }
+
+/* Short screens (a phone held sideways, or a small phone): the vitals scroll away, so there is room to work */
+@media (max-width: 1099.98px) and (max-height: 620px) { .hud-vitals { position: relative; top: auto; } }
+@media (max-width: 1099.98px) and (max-height: 480px) {
+  .rail-btn { min-height: 44px; flex-direction: row; justify-content: center; gap: 8px; padding: 4px 2px; } .rail-btn svg { width: 22px; height: 22px; }
+  .rail-btn .badge { right: 8px; top: 2px; }
+}
