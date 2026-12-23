@@ -653,7 +653,7 @@ select.input option { background: #0F1720; }
   .cb-top .cb-end { margin-left: 0; width: 100%; }
   .cb-top .cb-end .btn { flex: 1; }
   .cb-atk > .btn { min-width: 104px; }
-  .gear-slot { grid-template-columns: 96px 1fr; }
+  .gear-slot { grid-template-columns: 112px 1fr; } .gear-slot > .k { padding: 14px 8px 14px 12px; }
   .qchip { font-size: 17px; }
   .wiz-nav .btn { min-width: 0; flex: 1; }
 }
