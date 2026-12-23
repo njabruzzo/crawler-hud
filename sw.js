@@ -1,7 +1,7 @@
 /* Crawler HUD — offline support.
  * Bump VERSION whenever you upload changed files, so phones pick up the update.
  */
-const VERSION = 'hud-v60';
+const VERSION = 'hud-v61';
 const SHELL = [
   './', 'index.html', 'styles.css', 'config.js', 'vendor/supabase.js',
   'data.js', 'rules.js', 'classes-data.js', 'pm-classes-data.js', 'classrules.js', 'races-data.js', 'pm-races-data.js', 'racerules.js', 'avatars.js', 'equipment.js', 'lootkit.js', 'inbox.js', 'store.js', 'ui.js', 'wizard.js', 'sheet.js', 'actions.js', 'rolls.js', 'gear.js', 'modes.js', 'loot.js', 'classes.js', 'classtree.js', 'races.js', 'levelup.js', 'gifts.js', 'app.js',
@@ -22,6 +22,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // Supabase calls go straight to the network
+  if (url.pathname.includes('/videos/')) return; // the tutorials stream; never kept offline
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
