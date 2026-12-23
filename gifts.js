@@ -41,7 +41,7 @@
       d = document.createElement('dialog'); d.id = 'gift-pop'; d.className = 'lvl-pop gift-pop';
       d.setAttribute('aria-labelledby', 'gp-title');
       d.addEventListener('cancel', (e) => { e.preventDefault(); accept(false); }); // Escape closes it, like the X
-      d.addEventListener('click', (e) => { const b = e.target.closest('[data-gift]'); if (b) { e.stopPropagation(); accept(b.dataset.gift === 'open'); } });
+      d.addEventListener('click', (e) => { const a = e.target.closest('[data-atk]'); if (a) { e.stopPropagation(); const id = d.dataset.ev; shut(); HUD.attack.press(a.dataset.atk, id); return; } const b = e.target.closest('[data-gift]'); if (b) { e.stopPropagation(); accept(b.dataset.gift === 'open'); } });
       document.body.appendChild(d);
     }
     return d;
@@ -52,20 +52,23 @@
   /* Show the first award waiting. An open screen (a roll, a level up) is finished first. */
   HUD.showGifts = () => {
     if (busy) return;
-    const list = Store.waitingGifts(); const d = el();
+    const A = HUD.attack; if (A) { A.bar(); if (A.busy) return; }
+    // An attack comes before awards; one the player put off waits in its bar
+    const all = Store.waitingGifts().filter((x) => !(A && A.later.has(x.id))); const d = el();
+    const list = all.filter((x) => x.kind === 'mobatk').concat(all.filter((x) => x.kind !== 'mobatk'));
     if (!list.length) { shut(); return; }
     if (!d.open && (isOpen('modal') || isOpen('lvl-pop'))) return; // the close listener below tries again
     const g = list.find((x) => x.id === d.dataset.ev) || list[0];
     if (d.open && d.dataset.ev === g.id) { const c = d.querySelector('.gp-n'); if (c) c.textContent = list.length > 1 ? `1 of ${list.length}` : ''; return; }
-    const c = ch(g); const v = describe(c, g); const mine = Object.keys(Store.chars).length > 1 || HUD.state.charId !== c.id;
-    d.dataset.ev = g.id; d.classList.toggle('fix', v.tone === 'fix');
-    d.innerHTML = `${v.tone === 'fix' ? '' : '<div class="lp-raybox" aria-hidden="true"><div class="lp-rays"></div></div>'}
-      <button class="gp-x" data-gift="ok" aria-label="Close">×</button><span class="gp-n">${list.length > 1 ? `1 of ${list.length}` : ''}</span>
-      <div class="lp-in"><p class="lp-type lvl">${ic('trophy')}${esc(v.type)}</p><p class="lp-kick">System message${mine ? ` • ${esc(c.name || 'Crawler')}` : ''}</p>
+    const c = ch(g); const atk = g.kind === 'mobatk' && A; const v = atk ? A.describe(c, g) : describe(c, g); const mine = Object.keys(Store.chars).length > 1 || HUD.state.charId !== c.id;
+    d.dataset.ev = g.id; d.classList.toggle('fix', v.tone === 'fix'); d.classList.toggle('bad', v.tone === 'bad');
+    d.innerHTML = `${v.tone ? '' : '<div class="lp-raybox" aria-hidden="true"><div class="lp-rays"></div></div>'}
+      ${atk ? '' : '<button class="gp-x" data-gift="ok" aria-label="Close">×</button>'}<span class="gp-n">${list.length > 1 ? `1 of ${list.length}` : ''}</span>
+      <div class="lp-in"><p class="lp-type lvl">${ic(atk ? 'swords' : 'trophy')}${esc(v.type)}</p><p class="lp-kick">System message${mine ? ` • ${esc(c.name || 'Crawler')}` : ''}</p>
         <h2 class="lp-title${v.tone === 'fix' ? ' fix' : ''}" id="gp-title">${esc(v.title)}</h2>
         ${v.name ? `<p class="gp-name">${esc(v.name)}</p>` : ''}${v.text ? `<p class="gp-text">${esc(v.text).replace(/\n/g, '<br>')}</p>` : ''}
         ${v.lines.length ? `<ul class="lp-got">${v.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}</div>
-      <div class="lp-foot">${v.open ? '<button class="btn" data-gift="open">Take it and open it</button>' : ''}<button class="btn primary" data-gift="ok" autofocus>${esc(v.ok || 'Take it')}</button></div>`;
+      <div class="lp-foot">${atk ? v.buttons.map(([k, t, cls], i) => `<button class="btn ${cls}" data-atk="${k}" ${i ? '' : 'autofocus'}>${esc(t)}</button>`).join('') + (v.links ? `<div class="gp-links">${v.links.map(([k, t]) => `<button class="linkish" data-atk="${k}">${esc(t)}</button>`).join('')}</div>` : '') : ''}${v.open ? '<button class="btn" data-gift="open">Take it and open it</button>' : ''}${atk ? '' : `<button class="btn primary" data-gift="ok" autofocus>${esc(v.ok || 'Take it')}</button>`}</div>`;
     if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
     d.scrollTop = 0;
     if (navigator.vibrate) { try { navigator.vibrate([40, 60, 90]); } catch (e) { /* not supported */ } }
@@ -73,6 +76,7 @@
 
   async function accept(open) {
     const d = el(); const id = d.dataset.ev; if (busy || !id) return;
+    if (HUD.attack && (HUD.attack.find(id) || {}).kind === 'mobatk') return; // an attack needs an answer
     busy = true; d.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     let r = null;
     try { r = await Store.acceptGift(id); } catch (e) { console.error(e); }

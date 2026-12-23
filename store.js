@@ -275,7 +275,7 @@
     /* Awards waiting for the player, oldest first (gifts.js shows them one at a time) */
     waitingGifts() { return this.gifts.filter((ev) => this.chars[ev.character_id] && !root.Inbox.seen(this.chars[ev.character_id], ev.id)); },
     /* The player closed the alert: put the award on the sheet, once, and tell the GM it arrived. */
-    async acceptGift(id) {
+    async acceptGift(id, how) {
       const ev = this.gifts.find((g) => g.id === id); if (!ev) return null;
       // The GM can take a send back until it's accepted. Offline or slow: go ahead, it was given.
       if (typeof navigator === 'undefined' || navigator.onLine !== false) {
@@ -286,7 +286,7 @@
       }
       const ch = this.chars[ev.character_id]; if (!ch) return null;
       let out = null;
-      if (!root.Inbox.seen(ch, id)) { out = root.Inbox.apply(ch, ev); this.save(ch, { immediate: true }); }
+      if (!root.Inbox.seen(ch, id)) { out = how ? how(ch, ev) : root.Inbox.apply(ch, ev); this.save(ch, { immediate: true }); }
       this.gifts = this.gifts.filter((g) => g.id !== id);
       // If this doesn't get through, the next check sees the award is already on the sheet and marks it then
       Promise.resolve(this.sb.from('gm_events').update({ applied_at: new Date().toISOString() }).eq('id', id)).catch(() => {});

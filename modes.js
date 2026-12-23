@@ -133,7 +133,7 @@
 
       <section class="phase"><div class="phase-h"><span class="pn">2</span><b>React</b><span class="ps">Interrupts before the hits land. Each costs one of your two Actions. One Evade covers every attack aimed at you this round.</span></div>
         <div class="act-grid small">
-          ${card('cb-evade', 'evade', 'Evade', `d20 ${sign(R.evadeBonus(ch))} per attack`)}
+          ${card('cb-evade', 'evade', 'Evade', `d20 ${sign(R.evadeBonus(ch))} per attack${cb.evaded ? ' • paid this round' : ''}`)}
           ${card('cb-heal', 'cross', 'Heal', 'Spell or potion, before hits land')}
           ${card('cb-intervene', 'cha', 'Intervene', `Add 1d${+R.gearFx(ch, 'intervene') || 6} to an ally’s roll`)}
           ${card('cb-catcher', 'shield', 'Catcher', 'Take a hit for an adjacent ally')}
@@ -224,6 +224,14 @@
     HUD.render();
     return true;
   }
+  /* One Action to Evade covers every attack aimed at you this round, one roll each (RfS p.32) */
+  HUD.spendEvade = (ch) => {
+    const cb = combat(ch);
+    if (cb.on && cb.evaded && !R.hasDebuff(ch, 'Dying') && !R.hasDebuff(ch, 'Paralyzed')) { HUD.state.flow = null; return true; }
+    if (!spendAction(ch, 'Evade', { refund: true, undo: (c) => { c.evaded = false; } })) return false;
+    if (cb.on) { cb.evaded = true; HUD.Store.save(ch); HUD.render(); }
+    return true;
+  };
   const NONCOMMIT = /^(modal-close|lvl-pop-ok|hot|rs-(against|mod|edge|mode|bonus|aim)|heal-step|eq-filter)$/;
   HUD.flowAction = (act) => { const f = HUD.state.flow; if (f && !NONCOMMIT.test(act)) f.armed = false; };
   HUD.flowDone = () => { HUD.state.flow = null; };
@@ -324,14 +332,14 @@
     // Combat
     'cb-start': () => {
       const ch = cur(); const cb = combat(ch);
-      if (!cb.on) Object.assign(cb, { on: true, round: 1, acts: 2, attacks: 0, wimpy: {} });
+      if (!cb.on) Object.assign(cb, { on: true, round: 1, acts: 2, attacks: 0, wimpy: {}, evaded: false, favorUsed: false });
       R.newScene(ch); ch.advNext = null;
       HUD.state.mode = 'combat';
       commit(ch, 'Combat started.');
     },
     'cb-pip': (el) => { const ch = cur(); const cb = combat(ch); const i = +el.dataset.i; cb.acts = i < cb.acts ? i : i + 1; commit(ch); },
     'cb-favor': () => { const ch = cur(); const cb0 = combat(ch); if (ch.aiFavor < 1 || cb0.favorUsed) return; ch.aiFavor -= 1; cb0.acts += 1; cb0.favorUsed = true; commit(ch, 'Spent AI Favor for an extra Action.'); HUD.toast('One extra non-Attack Action this round.', { title: 'AI Favor' }); },
-    'cb-evade': () => { const ch = cur(); if (spendAction(ch, 'Evade', { refund: true })) HUD.rollEvade(); },
+    'cb-evade': () => { const ch = cur(); if (HUD.spendEvade(ch)) HUD.rollEvade(); },
     'cb-heal': () => {
       const ch = cur();
       if (!spendAction(ch, 'Heal', { refund: true })) return;
@@ -425,7 +433,7 @@
       }
       (ch.debuffs || []).filter((d) => d.endsRound != null && d.endsRound <= cb.round).forEach((d) => { R.removeDebuff(ch, d.n); lines.push(`${d.note || d.n} wore off.`); });
       R.tickEffects(ch, 'round').forEach((n) => lines.push(`${n} wore off.`));
-      cb.round += 1; cb.acts = 2; cb.favorUsed = false;
+      cb.round += 1; cb.acts = 2; cb.favorUsed = false; cb.evaded = false;
       commit(ch, `End of round ${cb.round - 1}.`);
       const shortDebuffs = (ch.debuffs || []).filter((d) => /round|next Action|next Check|forfeit/i.test((R.debuffDef(d.n) || {}).dur || ''));
       M.open({

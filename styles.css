@@ -1647,3 +1647,13 @@ dialog.lvl-pop.floor::backdrop { background: radial-gradient(circle at 50% 40%, 
   .rail-btn { min-height: 44px; flex-direction: row; justify-content: center; gap: 8px; padding: 4px 2px; } .rail-btn svg { width: 22px; height: 22px; }
   .rail-btn .badge { right: 8px; top: 2px; }
 }
+
+/* An attack aimed at you (attacks.js) */
+.gift-pop.bad { border-color: #E83030; box-shadow: 0 0 60px rgba(232, 48, 48, .45); }
+.gift-pop.bad .lp-title { color: #FF6158; } .gift-pop.bad .lp-type { background: #E83030; color: #fff; }
+.gift-pop .gp-links { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+.gift-pop .gp-links .linkish { min-height: 44px; padding: 8px 4px; border: 0; background: none; color: var(--cyan-hi); font: 600 16px/1.2 var(--f-body, sans-serif); text-decoration: underline; cursor: pointer; }
+.atk-out { display: grid; gap: 4px; margin-bottom: 14px; padding: 12px 14px; border: 2px solid #E83030; background: rgba(232, 48, 48, .16); font-size: 17px; line-height: 1.4; }
+.atk-out b { font: 800 24px/1.1 var(--f-display); text-transform: uppercase; } .atk-out.good { border-color: #40A848; background: rgba(64, 168, 72, .16); }
+#atk-bar { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(520px, calc(100vw - 20px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; background: #3A0E10; border: 2px solid #E83030; box-shadow: 0 8px 30px rgba(0, 0, 0, .6); }
+@media (max-height: 480px) { #atk-bar { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } }

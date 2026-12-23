@@ -56,7 +56,7 @@
     combat(ch, p) {
       const cb = ch.combat = ch.combat || { on: false, round: 1, acts: 2, attacks: 0, wimpy: {} };
       if (p.on === false) { cb.on = false; R.tickEffects(ch, 'combat'); R.newScene(ch); ch.advNext = null; return { title: 'Combat over', msg: 'The fight is over. Rest, mend, and tend your wounds.', action: 'endcombat' }; }
-      if (!cb.on) { Object.assign(cb, { on: true, round: 1, acts: 2, attacks: 0, wimpy: {} }); R.newScene(ch); ch.advNext = null; }
+      if (!cb.on) { Object.assign(cb, { on: true, round: 1, acts: 2, attacks: 0, wimpy: {}, evaded: false, favorUsed: false }); R.newScene(ch); ch.advNext = null; }
       return { title: 'Combat!', msg: 'Your GM has started combat. Round 1: declare your Actions.', action: 'combat' };
     },
     mobatk(ch, p) {
@@ -95,7 +95,7 @@
     waits(ev) {
       const p = ev.payload || {};
       if (ev.kind === 'gold' || ev.kind === 'popularity') return num(p.n) > 0;
-      return ['level', 'favor', 'box', 'item', 'achievement', 'heal', 'undebuff', 'quest', 'note'].includes(ev.kind);
+      return ['mobatk', 'level', 'favor', 'box', 'item', 'achievement', 'heal', 'undebuff', 'quest', 'note'].includes(ev.kind);
     },
     seen(ch, id) { return (ch.gmSeen || []).includes(id); },
     apply(ch, ev) {

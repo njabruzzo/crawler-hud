@@ -75,6 +75,7 @@
       spec, against: defaultAgainst(spec), theirMod: prev ? prev.theirMod : null, gmNum: prev ? prev.gmNum : '',
       edge: 0, mode: 0, bonus: 0, error: '', aim: false,
     };
+    if (spec.gmNum != null) { st.against = 'mobatk'; st.gmNum = String(spec.gmNum); }
     // A Critical Hit or Amazing Success on an Evade gives Advantage on the next attack against that foe (RfS pp.30–31)
     if ((spec.kind === 'attack' || spec.kind === 'throw') && ch.advNext) { st.mode = 1; st.advFrom = ch.advNext.why; }
     // Checking Again (RfS p.15): no second try at a Skill after a Major or Critical Fail in the same scene
@@ -236,7 +237,7 @@
     const hit = deg ? ['crit', 'amazing', 'success'].includes(deg.k) : true;
     const canFavor = !res.rerolled && ch.aiFavor > 0 && r.nat !== 1;
     const canIntervene = !!(ch.combat && ch.combat.on) && spec.kind !== 'stat' && res.dc != null && !hit && !res.intervene && r.nat > (spec.critFailOn || 1);
-    if (ctx === 'evade') notes.push('Roll a separate Evade against each attack aimed at you. Evading an Area attack halves its damage.');
+    if (ctx === 'evade' && !spec.gmAtk) notes.push('Roll a separate Evade against each attack aimed at you. Evading an Area attack halves its damage.');
     const missedEvade = ctx === 'evade' && (!deg || !hit);
     let dirty = false;
     if (ctx === 'evade' && deg && ['crit', 'amazing'].includes(deg.k) && !res.advSet) {
@@ -263,15 +264,19 @@
       ${deg && deg.fx ? `<div class="ai-note" style="margin-top:12px"><b>${esc(deg.label)}</b><div>${esc(deg.fx[ctx])}</div>${conseqHTML}</div>` : ''}
       <table class="breakdown">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td>${total}</td></tr></table>
       ${notes.length ? `<p class="hint" style="margin-top:10px">${notes.map(esc).join(' ')}</p>` : ''}`;
+    const ga = spec.gmAtk && HUD.attack && HUD.attack.find(spec.gmAtk) ? HUD.attack.find(spec.gmAtk) : null; // an attack the GM aimed at you (attacks.js)
+    if (ga) HUD.attack.rolled(ga.id, deg, total, res.dc);
+    const gaLine = ga ? `<div class="atk-out ${hit ? 'good' : 'bad'}"><b>${hit ? 'You Evade' : 'You get hit'}</b><span>${esc(HUD.attack.line(ch, ga.payload || {}, deg.k))}</span></div>` : '';
     const foot = [
       canFavor ? `<button class="btn" data-act="rs-favor">Reroll: 1 AI Favor</button>` : '',
       canIntervene ? `<button class="btn" data-act="rs-intervene">Ally Intervenes +1d6</button>` : '',
       showDamage ? `<button class="btn dice" data-act="rs-damage">Roll damage${res.conseq === 'friend' ? ' (on your friend)' : deg && deg.k === 'crit' ? ' (crit)' : deg && deg.k === 'amazing' ? ` (+F = +${+ch.floor || 1})` : ''}</button>` : '',
-      missedEvade ? `<button class="btn attack" data-act="rs-take-hit">Take the hit</button>` : '',
-      res.lockSet ? '' : `<button class="btn" data-act="rs-again">New roll</button>`,
-      `<button class="btn primary" data-act="modal-close">Done</button>`,
+      missedEvade && !ga ? `<button class="btn attack" data-act="rs-take-hit">Take the hit</button>` : '',
+      res.lockSet || ga ? '' : `<button class="btn" data-act="rs-again">New roll</button>`,
+      `<button class="btn ${ga && !hit ? 'attack' : 'primary'}" data-act="modal-close">${ga && !hit ? 'Take the hit' : 'Done'}</button>`,
     ].join('');
-    M.open({ title: spec.kind === 'attack' ? 'Attack' : spec.kind === 'throw' ? 'Throw' : spec.kind === 'evade' ? 'Evade' : 'Check', body, foot });
+    M.open({ title: spec.kind === 'attack' ? 'Attack' : spec.kind === 'throw' ? 'Throw' : spec.kind === 'evade' ? 'Evade' : 'Check', body: gaLine + body, foot,
+      onClose: ga ? () => HUD.attack.closed(ga.id, res.deg, recalc(), res.dc) : null });
   }
 
   // ---------- damage ----------
@@ -401,10 +406,10 @@
   HUD.rollStat = function (k) {
     HUD.prepRoll({ kind: 'stat', title: `${D.STATS.find((s) => s.k === k).name} check`, rank: 0, stat: k });
   };
-  HUD.rollEvade = function () {
+  HUD.rollEvade = function (from) {
     const ch = cur();
     const dodge = R.findSkill(ch, 'Dodge');
-    HUD.prepRoll({ kind: 'evade', title: 'Evade', rank: 0, stat: R.hasDebuff(ch, 'Woozy') ? null : 'dex', extra: R.evadeBuffs(ch), markSkill: dodge && dodge.rank < 5 ? dodge.id : null });
+    HUD.prepRoll({ kind: 'evade', title: from ? `Evade: ${from.from}` : 'Evade', gmNum: from ? from.toHit : null, gmAtk: from ? from.id : null, rank: 0, stat: R.hasDebuff(ch, 'Woozy') ? null : 'dex', extra: R.evadeBuffs(ch), markSkill: dodge && dodge.rank < 5 ? dodge.id : null });
   };
   HUD.rollAttack = function (atk) {
     const ch = cur();
