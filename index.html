@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crawler HUD</title>
+  <meta name="description" content="Character sheets for the Dungeon Crawler Carl Roleplaying Game. Unofficial fan tool.">
+  <meta name="theme-color" content="#07090C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Crawler HUD">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/sairaxc-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/sairac-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fira-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="floor-bg" data-floor="1" aria-hidden="true"></div>
+  <div id="app"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <dialog id="modal"></dialog>
+  <noscript><p style="padding:20px">Crawler HUD needs JavaScript turned on.</p></noscript>
+  <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="data.js"></script>
+  <script src="rules.js"></script>
+  <script src="classes-data.js"></script>
+  <script src="pm-classes-data.js"></script>
+  <script src="classrules.js"></script>
+  <script src="races-data.js"></script>
+  <script src="pm-races-data.js"></script>
+  <script src="racerules.js"></script>
+  <script src="avatars.js"></script>
+  <script src="equipment.js"></script>
+  <script src="lootkit.js"></script>
+  <script src="inbox.js"></script>
+  <script src="store.js"></script>
+  <script src="ui.js"></script>
+  <script src="wizard.js"></script>
+  <script src="sheet.js"></script>
+  <script src="actions.js"></script>
+  <script src="rolls.js"></script>
+  <script src="gear.js"></script>
+  <script src="modes.js"></script>
+  <script src="loot.js"></script>
+  <script src="classes.js"></script>
+  <script src="classtree.js"></script>
+  <script src="races.js"></script>
+  <script src="levelup.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
