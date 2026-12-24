@@ -1662,3 +1662,5 @@ dialog.lvl-pop.floor::backdrop { background: radial-gradient(circle at 50% 40%, 
 .gp-pic img { width: 100%; height: 100%; object-fit: contain; display: block; } .ao-pic { float: right; width: 72px; height: 72px; overflow: hidden; border: 1px solid #E83030; } .ao-pic:empty { display: none; } .ao-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
 .atk-out:has(.ao-pic img) { grid-template-columns: 1fr 72px; } .atk-out .ao-pic { grid-column: 2; grid-row: 1 / span 2; }
 @media (max-height: 480px) { .gp-pic { height: 96px; } }
+.gift-pop .gp-why { margin: 2px 0 6px; font-weight: 600; opacity: .9; text-align: center; overflow-wrap: anywhere; }
+.gift-pop .gp-why + .gp-text { text-align: center; }

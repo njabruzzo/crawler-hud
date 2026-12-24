@@ -24,6 +24,7 @@
   };
   const isSpec = (p) => !!(p && (p.eq || p.g || p.u || p.bx || p.o));
   const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const itemName = (it) => { const K = kit(); return (isSpec(it) && K && K.label ? K.label(it) : '') || `${num(it.qty, 1) > 1 ? it.qty + ' × ' : ''}${clip(it.n || 'Item', 80)}`; };
   const FEED = 40; // how many GM messages a crawler keeps (Party screen: From your GM)
 
   const KINDS = {
@@ -40,7 +41,22 @@
       }
       ch.inv = ch.inv || []; const qty = Math.max(1, Math.floor(num(p.qty, 1))); ch.inv.push({ id: R.uid(), n: String(p.n || 'Item'), qty, notes: String(p.notes || '') }); return { title: 'New item', msg: `${qty > 1 ? qty + ' × ' : ''}${p.n} added to your Inventory.` };
     },
-    achievement(ch, p) { const box = p.tier ? addBox(ch, p) : null; return { title: 'New achievement!', boxId: box ? box.id : undefined, msg: `${p.name || 'Achievement'}${p.text ? ': ' + p.text : ''}${box ? ` Reward: You’ve received a ${box.n}.` : ''}` }; },
+    /* An achievement (hud-v68): what they did, what the AI said, and any reward the GM picked: AI Favor, gold, healing,
+     * an item, a special reward in words, a loot box, or nothing. It's also kept under Story › Achievements. */
+    achievement(ch, p) {
+      const n = (v) => Math.max(0, Math.floor(num(v))); const got = [];
+      if (n(p.favor)) { ch.aiFavor = num(ch.aiFavor) + n(p.favor); got.push(`+${n(p.favor)} AI Favor`); }
+      if (n(p.gold)) { ch.gold = num(ch.gold) + n(p.gold); got.push(`+${n(p.gold).toLocaleString('en-US')} gold`); }
+      if (n(p.slots)) { const r = R.healSlots(ch, n(p.slots)); got.push(r.blocked ? `healing blocked by ${r.blocked}` : `${plural(r.healed, 'Health Bar slot')} healed`); }
+      if (p.item && typeof p.item === 'object') { got.push(itemName(p.item)); KINDS.item(ch, p.item); }
+      if (p.perk) got.push(clip(p.perk, 200));
+      const box = p.tier ? addBox(ch, p) : null; if (box) got.push(box.n);
+      const name = clip(p.name || 'Achievement', 80); const why = clip(p.why, 160);
+      ch.story = ch.story || {};
+      ch.story.achievements = [`★ ${name}${why ? ` (${why})` : ''}${got.length ? ` — ${got.join(', ')}` : ''}`, ch.story.achievements || ''].filter(Boolean).join('\n');
+      const reward = got.length ? `Reward: ${got.join(', ')}.` : 'Reward: bragging rights.';
+      return { title: 'New achievement!', boxId: box ? box.id : undefined, toast: `${name}. ${reward}`, msg: `${name}${why ? ` (${why})` : ''}${p.text ? ': ' + p.text : '.'} ${reward}` };
+    },
     damage(ch, p) {
       let amt = Math.max(0, Math.floor(num(p.amount)));
       const half = p.area && p.evaded; if (half) amt = Math.floor(amt / 2); // RfS p.35: Evading an Area attack halves it

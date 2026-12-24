@@ -27,7 +27,17 @@
       case 'box': return { type: 'Loot box', title: 'Reward!', name: boxN(p), box: p.tier, lines: [safe() ? 'Goes to Gear › Loot boxes.' : 'Goes to Gear › Loot boxes. Open it in a saferoom.'], open: safe() };
       case 'item': { const K = root.LootKit; const spec = p.eq || p.g || p.u || p.bx || p.o; const q = Math.max(1, n0(p.qty || 1));
         return { type: 'Item', title: 'New item!', name: spec && K && K.label ? K.label(p) : `${q > 1 ? q + ' × ' : ''}${p.n || 'Item'}`, text: spec ? '' : p.notes || '', lines: ['Goes to your gear.'] }; }
-      case 'achievement': return { type: 'Achievement', title: 'New achievement!', name: p.name || 'Achievement', text: p.text || '', box: p.tier || '', lines: p.tier ? [`Reward: <b>${esc(boxN(p))}</b>`].concat(safe() ? [] : ['Open it in a saferoom.']) : [], open: !!p.tier && safe() };
+      case 'achievement': {
+        const K = root.LootKit; const it = p.item && typeof p.item === 'object' ? p.item : null; const spec = it && (it.eq || it.g || it.u || it.bx || it.o); const L = [];
+        if (n0(p.favor)) L.push(step('AI Favor', num(c.aiFavor), num(c.aiFavor) + n0(p.favor)));
+        if (n0(p.gold)) L.push(step('Gold', num(c.gold).toLocaleString('en-US'), (num(c.gold) + n0(p.gold)).toLocaleString('en-US')));
+        if (n0(p.slots)) L.push(`Heals <b>${n0(p.slots)} Health Bar slot${n0(p.slots) === 1 ? '' : 's'}</b>. You have ${R.slotsLeft(c)} of ${R.HB_SLOTS} now.`);
+        if (it) L.push(`Item: <b>${esc((spec && K && K.label ? K.label(it) : '') || it.n || 'Item')}</b>${(() => { const b = it.eq && root.Equipment && root.Equipment.byId(it.eq); const t = b ? b.rule : it.notes; return t ? `. ${esc(t)}` : ''; })()}`);
+        if (p.perk) L.push(`<b>${esc(p.perk)}</b>`);
+        if (p.tier) L.push(`Loot box: <b>${esc(boxN(p))}</b>${safe() ? '' : '. Open it in a saferoom.'}`);
+        const any = L.length > 0;
+        return { type: 'Achievement', title: 'New achievement!', name: p.name || 'Achievement', why: p.why || '', text: p.text || '', box: p.tier || '', lines: any ? L : ['Reward: bragging rights.'], ok: any ? '' : 'Got it', open: !!p.tier && safe() };
+      }
       case 'quest': { const done = p.status === 'done'; const bad = p.status === 'failed';
         return { type: 'Quest', title: done ? 'Quest complete!' : bad ? 'Quest failed' : p.reopen ? 'Quest reopened' : 'New Quest!', name: p.title || 'Quest', text: done || bad ? '' : p.text || '', tone: bad ? 'fix' : '',
           lines: (p.reward && !bad ? [`Reward: <b>${esc(p.reward)}</b>`] : []).concat(done || bad ? [] : ['Kept on your Party screen, under Quests.']), ok: done || bad ? 'Close' : 'Accept Quest' }; }
@@ -66,7 +76,7 @@
       ${atk ? '' : '<button class="gp-x" data-gift="ok" aria-label="Close">×</button>'}<span class="gp-n">${list.length > 1 ? `1 of ${list.length}` : ''}</span>
       <div class="lp-in">${v.pic || ''}<p class="lp-type lvl">${ic(atk ? 'swords' : 'trophy')}${esc(v.type)}</p><p class="lp-kick">System message${mine ? ` • ${esc(c.name || 'Crawler')}` : ''}</p>
         <h2 class="lp-title${v.tone === 'fix' ? ' fix' : ''}" id="gp-title">${esc(v.title)}</h2>
-        ${v.name ? `<p class="gp-name">${esc(v.name)}</p>` : ''}${v.text ? `<p class="gp-text">${esc(v.text).replace(/\n/g, '<br>')}</p>` : ''}
+        ${v.name ? `<p class="gp-name">${esc(v.name)}</p>` : ''}${v.why ? `<p class="gp-why">${esc(v.why)}</p>` : ''}${v.text ? `<p class="gp-text">${esc(v.text).replace(/\n/g, '<br>')}</p>` : ''}
         ${v.lines.length ? `<ul class="lp-got">${v.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}</div>
       <div class="lp-foot">${atk ? v.buttons.map(([k, t, cls], i) => `<button class="btn ${cls}" data-atk="${k}" ${i ? '' : 'autofocus'}>${esc(t)}</button>`).join('') + (v.links ? `<div class="gp-links">${v.links.map(([k, t]) => `<button class="linkish" data-atk="${k}">${esc(t)}</button>`).join('')}</div>` : '') : ''}${v.open ? '<button class="btn" data-gift="open">Take it and open it</button>' : ''}${atk ? '' : `<button class="btn primary" data-gift="ok" autofocus>${esc(v.ok || 'Take it')}</button>`}</div>`;
     if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
@@ -84,7 +94,7 @@
     if (r && r.gone) HUD.toast('Your GM took that one back.', { title: 'Never mind' });
     else if (r && r.out) {
       HUD.render();
-      if (!['level', 'note', 'quest'].includes(r.kind)) HUD.toast(esc(r.out.msg), { title: 'Added to your sheet', ms: 5000 });
+      if (!['level', 'note', 'quest'].includes(r.kind)) HUD.toast(esc(r.out.toast || r.out.msg), { title: 'Added to your sheet', ms: 5000 });
       if (open && r.out.boxId && HUD.openSentBox) HUD.openSentBox(r.id, r.out.boxId);
       if (HUD.checkLevelPop) HUD.checkLevelPop();
     }
